@@ -7,14 +7,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# cancel older runs on PR branches when a new commit is pushed,
-# but never cancel runs on main (could interrupt a deploy)
+#cancel older runs on pr branches when a new commit is pushed but never cancel runs on main (btw could interrupt a deploy)
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # lint, test and build don't depend on each other so they run in parallel
+  #lint and test and build dont depend on each other so they run in parallel
   lint:
     name: Lint & Format
     runs-on: ubuntu-latest
@@ -58,7 +57,7 @@ jobs:
       - name: Run tests with coverage
         run: npm test -- --coverage
 
-      # upload even if tests fail so the report can be checked
+      #upload even if tests fail so the report can be checked
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7
@@ -87,7 +86,7 @@ jobs:
       - name: Compile TypeScript
         run: npm run build
 
-      # deploy job reuses this instead of building again
+      #deploy job reuses this instead of building again
       - name: Upload build output
         uses: actions/upload-artifact@v7
         with:
@@ -95,14 +94,14 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # only runs after a merge to main, and only if all checks passed
+  #only runs after a merge to main and only if all checks passed
   deploy:
     name: Deploy to Production
     runs-on: ubuntu-latest
     needs: [lint, test, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: production
-    # one deploy at a time, never cancelled halfway
+    #one deploy at a time and never cancelled halfway
     concurrency:
       group: production
       cancel-in-progress: false
